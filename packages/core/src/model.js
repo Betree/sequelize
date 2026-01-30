@@ -1562,6 +1562,43 @@ ${associationOwner._getAssociationDebugList()}`);
   }
 
   /**
+   * Checks if any record exists that matches the provided options.
+   *
+   * This is a more efficient alternative to `count()` when you only need to know
+   * if at least one record exists, not the exact count.
+   *
+   * @example
+   * // Check if any user exists with a specific username
+   * const exists = await User.exists({ where: { username: 'john' } });
+   * if (exists) {
+   *   console.log('User found!');
+   * }
+   *
+   * @param {object} [options] Query options including where, include, paranoid, transaction, etc.
+   * @returns {Promise<boolean>} Promise that resolves to `true` if a matching record exists, `false` otherwise.
+   */
+  static async exists(options) {
+    options = cloneDeep(options);
+    options.model = this;
+
+    setTransactionFromCls(options, this.sequelize);
+
+    // Apply scopes and includes
+    this._injectScope(options);
+    this._conformIncludes(options, this);
+
+    if (options.include) {
+      this._expandIncludeAll(options);
+      _validateIncludedElements(options);
+    }
+
+    mapOptionFieldNames(options, this);
+    options = this._paranoidClause(this, options);
+
+    return this.queryInterface.rawExists(this.getTableName(options), options, this);
+  }
+
+  /**
    * Finds all the rows matching your query, within a specified offset / limit, and get the total number of
    * rows matching your query. This is very useful for pagination.
    *

@@ -1173,6 +1173,34 @@ export class AbstractQueryInterface extends AbstractQueryInterfaceTypeScript {
     return result;
   }
 
+  /**
+   * Checks if any row exists in the table matching the provided options.
+   *
+   * @param {string} tableName The name of the table
+   * @param {object} options Query options (where, include, etc.)
+   * @param {object} Model The model
+   * @returns {Promise<boolean>} True if at least one row exists, false otherwise
+   */
+  async rawExists(tableName, options, Model) {
+    options = cloneDeep(options);
+    options = _.defaults(options, {
+      raw: true,
+      plain: true,
+      type: QueryTypes.SELECT,
+    });
+
+    const sql = this.queryGenerator.selectExistsQuery(tableName, options, Model);
+
+    // unlike bind, replacements are handled by QueryGenerator, not QueryRaw
+    delete options.replacements;
+
+    const data = await this.sequelize.queryRaw(sql, options);
+
+    // All dialects return { exists: true/false/1/0/'t'/'f' }
+    // Normalize to boolean (handles postgres 't'/'f', mysql/sqlite 1/0, etc.)
+    return data?.exists === true || data?.exists === 1 || data?.exists === 't';
+  }
+
   async createTrigger(
     tableName,
     triggerName,

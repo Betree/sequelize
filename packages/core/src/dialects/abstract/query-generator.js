@@ -1442,6 +1442,28 @@ export class AbstractQueryGenerator extends AbstractQueryGeneratorTypeScript {
     return `${query};`;
   }
 
+  /**
+   * Generates a query to check if any rows match the given options.
+   * This is used by Model.exists().
+   *
+   * Uses SELECT EXISTS(...) which is supported by all SQL databases (SQL-92 standard)
+   * and allows the database to optimize by stopping at the first matching row.
+   *
+   * @param {string} tableName The name of the table
+   * @param {object} options Query options (where, include, etc.)
+   * @param {object} model The model
+   * @returns {string} The EXISTS query SQL
+   */
+  selectExistsQuery(tableName, options, model) {
+    // Generate the inner SELECT 1 query
+    const innerSql = this.selectQuery(tableName, {
+      ...options,
+      attributes: [[new Literal('1'), '_']],
+    }, model).replace(/;$/, '');
+
+    return `SELECT EXISTS(${innerSql}) AS ${this.quoteIdentifier('exists')};`;
+  }
+
   aliasGrouping(field, model, tableName, options) {
     const src = Array.isArray(field) ? field[0] : field;
 

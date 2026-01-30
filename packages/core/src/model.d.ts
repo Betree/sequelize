@@ -951,6 +951,17 @@ export interface CountOptions<TAttributes = any>
  */
 export type CountWithOptions<TAttributes = any> = SetRequired<CountOptions<TAttributes>, 'group'>;
 
+/**
+ * Options for Model.exists method
+ */
+export interface ExistsOptions<TAttributes = any>
+  extends Logging, Transactionable, Filterable<TAttributes>, Paranoid, Poolable {
+  /**
+   * Include options. See `find` for details
+   */
+  include?: AllowArray<Includeable>;
+}
+
 export interface FindAndCountOptions<TAttributes = any> extends CountOptions<TAttributes>, FindOptions<TAttributes> { }
 
 export interface GroupedCountResultItem {
@@ -2418,6 +2429,29 @@ export abstract class Model<TModelAttributes extends {} = any, TCreationAttribut
     this: ModelStatic<M>,
     options?: Omit<CountOptions<Attributes<M>>, 'group'>
   ): Promise<number>;
+
+  /**
+   * Checks if any record exists that matches the provided options.
+   *
+   * This is a more efficient alternative to `count()` when you only need to know
+   * if at least one record exists, not the exact count.
+   *
+   * @example
+   * ```js
+   * // Check if any user exists with a specific username
+   * const exists = await User.exists({ where: { username: 'john' } });
+   * if (exists) {
+   *   console.log('User found!');
+   * }
+   * ```
+   *
+   * @param options - Query options including where, include, paranoid, transaction, etc.
+   * @returns Promise that resolves to `true` if a matching record exists, `false` otherwise.
+   */
+  static exists<M extends Model>(
+    this: ModelStatic<M>,
+    options?: ExistsOptions<Attributes<M>>
+  ): Promise<boolean>;
 
   /**
    * Finds all the rows matching your query, within a specified offset / limit, and get the total number of

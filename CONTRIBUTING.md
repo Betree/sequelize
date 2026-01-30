@@ -183,7 +183,7 @@ DIALECT=mariadb yarn mocha && DIALECT=mysql yarn mocha && DIALECT=postgres yarn 
 
 What is SSCCE? [find out here](http://www.sscce.org/).
 
-You can modify the `sscce.js` file (at the root of the repository) to create an SSCCE.
+You can modify the `sscce.ts` file (at the root of the repository) to create an SSCCE.
 
 Run it for the dialect of your choice using one of the following commands:
 
